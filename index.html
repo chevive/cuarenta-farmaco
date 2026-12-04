@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuarenta farmacológico</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  juego de clase, festivo pero legible: una mesa de cuarenta quiteña
+   IDEA   el tapete verde de un torneo de 40, con naipes que esconden fármacos
+   PICTURE la mesa misma: cartas en el tapete y la mano del jugador abajo
+   COLOUR tapete verde, naipes blancos, rojo y negro de los palos, dorado para lo que se puede levantar, una banda de color por aparato
+   TYPE   Zilla Slab para números de naipe y títulos, Inter para el texto
+   LAYOUT una sola pantalla: marcador arriba, mesa al centro, mano y botón abajo; en laptop la misma columna centrada */
+:root{color-scheme:light dark;--felt:light-dark(#0f6a46,#0b4a32);--felt2:light-dark(#0c5a3b,#083a27);--bg:light-dark(#f4f6f2,#101714);--ink:light-dark(#14201a,#e9efe9);--paper:#fffdf8;--card-ink:#1b1b1b;--red:#c8102e;--gold:#ffc83d;--sheet:light-dark(#ffffff,#18221d);--line:light-dark(#d6ddd7,#2f3d35);--mut:light-dark(#4d5c53,#a9b8ae);--D:#1f62c9;--G:#c27700;--E:#6b3fa0;--H:#a8122b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--felt);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Zilla Slab",Georgia,serif;line-height:1.05;letter-spacing:-.01em;margin:0}
+button,input,select{font:inherit}
+.btn{min-height:48px;padding:10px 18px;border-radius:12px;border:0;background:var(--gold);color:#1d1600;font-weight:700;cursor:pointer}
+.btn:disabled{opacity:.55;cursor:default}
+.btn.ghost{background:transparent;color:inherit;border:2px solid currentColor}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.card{position:relative;width:var(--w,74px);aspect-ratio:5/7;background:var(--paper);color:var(--card-ink);border-radius:9px;box-shadow:0 2px 0 rgba(0,0,0,.25),0 6px 14px rgba(0,0,0,.18);display:grid;grid-template-rows:auto 1fr auto;overflow:hidden;flex:none;user-select:none}
+.card.r{color:var(--red)}
+.card .rk{font:700 calc(var(--w,74px)*.3)/1 "Zilla Slab",serif;padding:5px 6px 0;display:flex;gap:2px;align-items:baseline}
+.card .rk i{font-style:normal;font-size:.7em}
+.card .mid{display:grid;place-items:center;padding:0 4px;text-align:center;font-size:calc(var(--w,74px)*.42)}
+.card .mid.nm{font:600 13px/1.1 Inter,sans-serif;color:var(--card-ink);overflow-wrap:anywhere;hyphens:auto}
+.card .band{font:600 11px/1 Inter,sans-serif;color:#fff;padding:5px 4px;text-align:center;letter-spacing:.01em}
+.band.D{background:var(--D)}.band.G{background:var(--G)}.band.E{background:var(--E)}.band.H{background:var(--H)}
+.back{width:var(--w,22px);aspect-ratio:5/7;border-radius:4px;background:repeating-linear-gradient(45deg,#b31d2c 0 4px,#8e1421 4px 8px);border:2px solid #fff;flex:none}
+</style>
+
+<main id="start" class="view">
+<style>
+#start{min-height:100%;padding:clamp(20px,4vw,48px) max(5vw,16px);display:grid;gap:24px;align-content:start;max-width:1100px;margin:0 auto;color:#f3f7f2}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+.hero h1{font-size:clamp(40px,6vw,64px)}
+.hero p{margin:12px 0 0;font-size:17px;max-width:34em;color:#d9e8dd}
+.fan{position:relative;height:250px}
+.fan .card{position:absolute;left:50%;top:18px;--w:118px;transform-origin:50% 120%}
+.fan .card .mid.nm{font-size:15px}
+.fan .c1{transform:translateX(-120%) rotate(-16deg)}
+.fan .c2{transform:translateX(-50%) rotate(-3deg) translateY(-8px)}
+.fan .c3{transform:translateX(18%) rotate(12deg)}
+.panel{background:var(--sheet);color:var(--ink);border-radius:16px;padding:clamp(16px,3vw,28px);display:grid;gap:18px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+.fld{display:grid;gap:6px}
+.fld>span{font-weight:600;font-size:15px}
+.fld input,.fld select{min-height:48px;border:2px solid var(--line);border-radius:10px;padding:8px 12px;background:transparent;color:inherit;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px;border:2px solid var(--line);border-radius:999px;cursor:pointer}
+.chip input{width:20px;height:20px;accent-color:var(--felt)}
+.dot{width:12px;height:12px;border-radius:50%}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.note{font-size:14px;color:var(--mut);margin:0}
+@media(max-width:640px){.hero{grid-template-columns:minmax(0,1fr)}.fan{height:210px}.fan .card{--w:100px}}
+</style>
+<div class="hero">
+ <div>
+  <h1>Cuarenta farmacológico</h1>
+  <p>El 40 de siempre para dos jugadores, pero cada naipe esconde uno de los 47 fármacos de las fichas. Para levantar cartas hay que adivinar qué fármaco es.</p>
+ </div>
+ <div class="fan" aria-hidden="true">
+  <div class="card c1"><div class="rk">7<i>♠</i></div><div class="mid nm">Warfarina</div><div class="band H">Hemato</div></div>
+  <div class="card r c2"><div class="rk">J<i>♥</i></div><div class="mid">♥</div><div class="band E">Endocrino</div></div>
+  <div class="card r c3"><div class="rk">A<i>♦</i></div><div class="mid nm">Omeprazol</div><div class="band G">Digestivo</div></div>
+ </div>
+</div>
+<form class="panel" id="setup">
+ <div class="row2">
+  <label class="fld"><span>Jugador 1</span><input id="n0" maxlength="24" placeholder="Nombre y apellido" autocomplete="off"></label>
+  <label class="fld"><span>Jugador 2</span><input id="n1" maxlength="24" placeholder="Nombre y apellido" autocomplete="off"></label>
+ </div>
+ <div class="row2">
+  <label class="fld"><span>Partida a</span><select id="tg"><option value="40">40 puntos (completa)</option><option value="20">20 puntos (corta)</option></select></label>
+  <label class="fld"><span>Tiempo por adivinanza</span><select id="tm"><option value="20">20 segundos</option><option value="30" selected>30 segundos</option><option value="45">45 segundos</option><option value="0">Sin límite</option></select></label>
+  <label class="fld"><span>Nota de la actividad (sobre 1)</span><select id="gr"><option value="ac">Según adivinanzas acertadas</option><option value="win">Ganador 1 · perdedor 0,5</option></select></label>
+ </div>
+ <div class="fld"><span>Aparatos que entran</span><div class="chips" id="sysChips"></div></div>
+ <label class="chip" style="justify-self:start"><input type="checkbox" id="hide" checked> Ocultar la mano del rival (se pasan el celular en cada turno)</label>
+ <div class="acts">
+  <button class="btn" type="submit">Repartir</button>
+  <button class="btn ghost" type="button" id="bCont" hidden>Continuar partida</button>
+  <button class="btn ghost" type="button" id="bRules0">Reglas</button>
+  <button class="btn ghost" type="button" id="bFichas">Ver las fichas</button>
+ </div>
+ <p class="note">Farmacología II · Medicina 10.º semestre. Para entregar la nota, tomen captura de la pantalla final.</p>
+</form>
+</main>
+
+<main id="game" class="view" hidden>
+<style>
+#game{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;max-width:900px;margin:0 auto;color:#f3f7f2}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;padding:10px max(2vw,10px) 6px;align-items:stretch}
+.pl{border-radius:12px;padding:8px 10px;background:rgba(0,0,0,.18);display:grid;gap:2px;border:2px solid transparent}
+.pl.on{border-color:var(--gold);background:rgba(0,0,0,.3)}
+.pl .nm{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl .pts{font:700 clamp(30px,7vw,40px)/1 "Zilla Slab",serif}
+.pl .pts small{font:600 14px Inter;opacity:.8}
+.pl .sub{font-size:13px;opacity:.85;display:flex;gap:2px 12px;flex-wrap:wrap}
+.pl .sub span{white-space:nowrap}
+@media(max-width:520px){.pl .sub{flex-direction:column}.pl.p1 .sub{align-items:flex-end}}
+.pl.p1{text-align:right}.pl.p1 .sub{justify-content:flex-end}
+.mbtn{align-self:start;min-height:44px;min-width:44px;border-radius:10px;border:2px solid rgba(255,255,255,.5);background:transparent;color:#fff;font-weight:700;padding:0 10px;cursor:pointer}
+.mesa{margin:4px max(2vw,10px);border-radius:22px;background:radial-gradient(ellipse at 50% 40%,var(--felt),var(--felt2));box-shadow:inset 0 0 0 3px rgba(255,255,255,.12),inset 0 10px 30px rgba(0,0,0,.25);padding:10px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:6px;overflow:hidden}
+.info{display:flex;justify-content:space-between;gap:8px;font-size:13px;opacity:.9;flex-wrap:wrap}
+.tbl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-content:center;overflow:auto;padding:6px;--w:clamp(60px,15vw,78px)}
+.tbl .card{transition:transform .2s,box-shadow .2s}
+.tbl .card.hit{box-shadow:0 0 0 4px var(--gold),0 8px 18px rgba(0,0,0,.3);transform:translateY(-4px)}
+.tbl .card.new{animation:drop .35s ease-out}
+.tbl .card .tag{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);font:700 11px Inter;background:var(--gold);color:#1d1600;border-radius:6px;padding:2px 5px}
+@keyframes drop{from{transform:translateY(40px) scale(.9);opacity:0}}
+.empty{opacity:.75;font-size:15px;text-align:center;align-self:center}
+.ev{font-size:14px;text-align:center;min-height:22px}
+.mano{padding:6px max(2vw,10px) 12px;display:grid;gap:8px}
+.who{font-size:14px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.hand{display:flex;gap:8px;justify-content:center;--w:clamp(58px,17vw,96px)}
+.hand .card{cursor:pointer;transition:transform .15s}
+.hand .card.sel{transform:translateY(-14px);box-shadow:0 0 0 4px var(--gold),0 12px 20px rgba(0,0,0,.35)}
+#bPlay{width:100%}
+</style>
+<header class="top">
+ <div class="pl" id="pl0"></div>
+ <button class="mbtn" id="bMenu" aria-label="Menú">Menú</button>
+ <div class="pl p1" id="pl1"></div>
+</header>
+<section class="mesa" aria-label="Mesa">
+ <div class="info" id="info"></div>
+ <div class="tbl" id="tbl"></div>
+ <div class="ev" id="ev" aria-live="polite"></div>
+</section>
+<section class="mano">
+ <div class="who" id="who"></div>
+ <div class="hand" id="hand"></div>
+ <button class="btn" id="bPlay" disabled>Elige una carta</button>
+</section>
+</main>
+
+<main id="fichas" class="view" hidden>
+<style>
+#fichas{min-height:100%;background:var(--bg);color:var(--ink);padding:clamp(18px,3vw,40px) max(5vw,16px)}
+.fhead{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;max-width:1240px;margin:0 auto 18px}
+.fhead h2{font-size:clamp(30px,5vw,44px)}
+.fhead input{min-height:48px;border:2px solid var(--line);border-radius:10px;padding:8px 12px;background:transparent;color:inherit;font-size:16px;width:min(100%,320px)}
+.fgrid{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.sysh{grid-column:1/-1;display:flex;align-items:center;gap:10px;font:700 22px "Zilla Slab",serif;margin-top:10px}
+.fc{background:var(--sheet);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.fc h3{font-size:21px;padding:12px 14px 4px}
+.fc .gp{padding:0 14px 8px;font-size:14px;color:var(--mut)}
+.fc dl{margin:0;padding:0 14px 14px;display:grid;gap:6px;font-size:15px}
+.fc dt{font-weight:700;font-size:13px;color:var(--mut)}
+.fc dd{margin:0}
+.fc .bar{height:6px}
+</style>
+<div class="fhead">
+ <h2>Las 47 fichas</h2>
+ <input id="q" type="search" placeholder="Buscar fármaco o palabra" aria-label="Buscar">
+ <button class="btn ghost" id="bBack">Volver</button>
+</div>
+<div class="fgrid" id="fgrid"></div>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(5,20,13,.72);display:grid;place-items:center;padding:16px;z-index:10;overflow:auto}
+.sheet{background:var(--sheet);color:var(--ink);border-radius:18px;width:min(100%,560px);padding:clamp(18px,4vw,28px);display:grid;gap:14px;box-shadow:0 20px 50px rgba(0,0,0,.4);max-height:calc(100% - 8px);overflow:auto}
+.sheet h2{font-size:clamp(28px,6vw,38px)}
+.sheet p{margin:0}
+.pass{background:var(--felt2);color:#fff;text-align:center;justify-items:center}
+.pass .big{font:700 clamp(36px,9vw,54px)/1.05 "Zilla Slab",serif}
+.qhead{display:flex;gap:14px;align-items:center}
+.qhead .card{--w:70px}
+.clues{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.clues li{border-left:4px solid var(--felt);padding:4px 0 4px 10px}
+.clues b{display:block;font-size:13px;color:var(--mut)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px}
+.opt{min-height:52px;border-radius:12px;border:2px solid var(--line);background:transparent;color:inherit;font-weight:600;text-align:left;padding:10px 14px;cursor:pointer}
+.opt:hover{border-color:var(--felt)}
+.opt.ok{background:#1f8a52;border-color:#1f8a52;color:#fff}
+.opt.no{background:#b3261e;border-color:#b3261e;color:#fff}
+.timer{height:8px;border-radius:8px;background:var(--line);overflow:hidden}
+.timer i{display:block;height:100%;background:var(--gold);width:100%}
+.verd{font:700 30px/1.05 "Zilla Slab",serif}
+.verd.ok{color:#1f8a52}.verd.no{color:#b3261e}
+.foot{position:sticky;bottom:calc(-1*clamp(18px,4vw,28px));background:var(--sheet);padding:10px 0 clamp(18px,4vw,28px);margin-bottom:calc(-1*clamp(18px,4vw,28px))}
+.foot .btn{width:100%}
+.res{font-weight:700;background:color-mix(in srgb,var(--gold) 30%,transparent);border-radius:10px;padding:10px 12px}
+.fdl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;font-size:15px}
+.fdl dt{font-weight:700;color:var(--mut);font-size:13px;padding-top:2px}
+.fdl dd{margin:0}
+table.sc{width:100%;border-collapse:collapse;font-size:15px}
+table.sc th,table.sc td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}
+table.sc th:first-child,table.sc td:first-child{text-align:left}
+table.sc td{font-variant-numeric:tabular-nums}
+.rules{margin:0;padding-left:20px;display:grid;gap:8px}
+.toast{position:fixed;left:50%;top:22%;transform:translate(-50%,-10px);background:var(--gold);color:#1d1600;font:700 clamp(24px,6vw,34px) "Zilla Slab",serif;padding:12px 22px;border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:20;text-align:center;max-width:90vw}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+<div class="ov" id="ov" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" aria-live="assertive"></div>
+
+<script>
+{
+/* ---------- Fichas: g grupo, m mecanismo, r RAM, u uso, k dato clave.
+   t: etiquetas que comparten RAM/uso; tm: mecanismo; tc: dato clave (evitan distractores ambiguos) */
+const SYS={D:'Diuréticos',G:'Digestivo',E:'Endocrino-metabólico',H:'Hematológico'};
+const SYSB={D:'Diurético',G:'Digestivo',E:'Endocrino',H:'Hemato'};
+const MEC_GC='Se une al receptor intracelular de glucocorticoides y regula la transcripción: baja citocinas y COX-2';
+const RAM_GC='Hiperglucemia, Cushing iatrogénico, osteoporosis e inmunosupresión';
+const MEC_INS='Activa el receptor de insulina (tirosina cinasa): lleva GLUT4 a la membrana y la glucosa entra a la célula';
+const RAM_INS='Hipoglucemia, hipopotasemia y aumento de peso';
+const MEC_SU='Cierra los canales de K⁺-ATP (SUR1) de la célula β y estimula la secreción de insulina';
+const MEC_EST='Inhibe la HMG-CoA reductasa: baja la síntesis de colesterol y aumenta los receptores de LDL';
+const MEC_XA='Inhibe directamente el factor Xa, sin necesitar antitrombina';
+const DR=[
+{n:'Furosemida',s:'D',g:'Diurético de asa',m:'Inhibe el cotransportador Na⁺-K⁺-2Cl⁻ (NKCC2) de la rama ascendente gruesa del asa de Henle',r:'Ototoxicidad, hipopotasemia e hipovolemia',u:'Edema agudo de pulmón y sobrecarga de volumen',k:'Aumenta la eliminación de calcio: sirve en la hipercalcemia, después de hidratar'},
+{n:'Hidroclorotiazida (tiazídicos)',c:'Hidrocloro­tiazida',s:'D',g:'Diurético tiazídico',m:'Inhibe el cotransportador Na⁺-Cl⁻ (NCC) del túbulo contorneado distal',r:'Hiponatremia, hiperglucemia, hiperuricemia e hipercalcemia',u:'Hipertensión arterial e hipercalciuria con litiasis cálcica',k:'Paradójicamente reduce la poliuria de la diabetes insípida nefrogénica'},
+{n:'Espironolactona',c:'Espirono­lactona',s:'D',g:'Diurético ahorrador de potasio (antagonista de la aldosterona)',m:'Bloquea el receptor de mineralocorticoides del túbulo colector',r:'Hiperpotasemia y ginecomastia',u:'Insuficiencia cardiaca con FE reducida, hiperaldosteronismo y ascitis por cirrosis',k:'Tiene efecto antiandrogénico; vigilar el potasio si se asocia a IECA o ARA-II'},
+{n:'Manitol',s:'D',g:'Diurético osmótico',m:'Se filtra y no se reabsorbe: retiene agua en el túbulo por efecto osmótico',r:'Deshidratación e hipernatremia; edema pulmonar si hay insuficiencia cardiaca',u:'Hipertensión intracraneal por edema cerebral',k:'Se usa por vía IV y está contraindicado en la anuria',t:['cerebral']},
+{n:'Acetazolamida',c:'Acetazol­amida',s:'D',g:'Inhibidor de la anhidrasa carbónica',m:'Inhibe la anhidrasa carbónica del túbulo proximal y reduce la reabsorción de bicarbonato',r:'Acidosis metabólica hiperclorémica y litiasis renal',u:'Glaucoma, mal agudo de montaña y alcalosis metabólica',k:'Es una sulfonamida; su efecto diurético se agota en pocos días'},
+{n:'Omeprazol',s:'G',g:'Inhibidor de la bomba de protones',m:'Inhibe de forma irreversible la H⁺/K⁺-ATPasa de la célula parietal',r:'Con uso prolongado: déficit de B12 y magnesio, fracturas e infección por C. difficile',u:'ERGE, úlcera péptica y erradicación de H. pylori',k:'Profármaco que se activa en medio ácido: se toma 30 min antes del desayuno',t:['acido','b12','hueso']},
+{n:'Magaldrato + simeticona',c:'Magaldrato + simeticona',s:'G',g:'Antiácido con antiflatulento',m:'Neutraliza el ácido clorhídrico; la simeticona rompe las burbujas de gas',r:'Diarrea o estreñimiento; hipermagnesemia en la insuficiencia renal',u:'Alivio de la pirosis y la dispepsia con flatulencia',k:'Separarlo unas 2 h de otros medicamentos: reduce la absorción de quinolonas y tetraciclinas',t:['acido','gi']},
+{n:'Metoclopramida',c:'Metoclo­pramida',s:'G',g:'Procinético y antiemético (antagonista D2)',m:'Bloquea receptores D2 (zona gatillo y tubo digestivo) y estimula 5-HT4: acelera el vaciamiento gástrico',r:'Reacciones extrapiramidales (distonía aguda) e hiperprolactinemia',u:'Gastroparesia, náusea y vómito',k:'Atraviesa la barrera hematoencefálica: evitarla en la enfermedad de Parkinson',t:['antiemetico'],tm:['antiemetico']},
+{n:'Lactulosa',s:'G',g:'Laxante osmótico (disacárido sintético)',m:'Las bacterias del colon la fermentan en ácidos que retienen agua y atrapan el amonio',r:'Flatulencia, distensión y cólicos abdominales',u:'Encefalopatía hepática y estreñimiento',k:'Acidifica el colon: el NH₃ pasa a NH₄⁺, que ya no se absorbe',t:['laxante','gi']},
+{n:'Polietilenglicol',c:'Polietilen­glicol',s:'G',g:'Laxante osmótico (macrogol)',m:'Polímero que no se absorbe ni se fermenta y retiene agua en la luz intestinal',r:'Distensión abdominal, náusea y diarrea',u:'Estreñimiento crónico y preparación intestinal para colonoscopia',k:'Para la colonoscopia se toma en solución con electrolitos, unos 4 L',t:['laxante','gi']},
+{n:'Ondansetrón',c:'Ondan­setrón',s:'G',g:'Antiemético (antagonista 5-HT3)',m:'Bloquea receptores 5-HT3 de las aferentes vagales y de la zona gatillo quimiorreceptora',r:'Cefalea, estreñimiento y prolongación del QT',u:'Náusea y vómito por quimioterapia y en el posoperatorio',k:'No sirve para el mareo del movimiento, que es de origen vestibular',t:['antiemetico','gi'],tm:['antiemetico']},
+{n:'Dexametasona',c:'Dexa­metasona',s:'E',g:'Glucocorticoide de acción prolongada',m:MEC_GC,r:RAM_GC,u:'Edema cerebral por tumor, crup y náusea por quimioterapia',k:'Con 1 mg en la noche se hace la prueba de supresión para el síndrome de Cushing',t:['corticoide','retencion','hueso','cerebral']},
+{n:'Betametasona',c:'Beta­metasona',s:'E',g:'Glucocorticoide de acción prolongada',m:MEC_GC,r:RAM_GC,u:'Maduración pulmonar fetal en la amenaza de parto pretérmino',k:'Para maduración pulmonar: 12 mg IM cada 24 h, dos dosis',t:['corticoide','retencion','hueso']},
+{n:'Prednisona',s:'E',g:'Glucocorticoide de acción intermedia',m:MEC_GC,r:RAM_GC,u:'Crisis de asma o EPOC y enfermedades autoinmunes',k:'Profármaco: el hígado la convierte en prednisolona',t:['corticoide','retencion','hueso']},
+{n:'Levotiroxina',c:'Levo­tiroxina',s:'E',g:'Hormona tiroidea sintética (T4)',m:'Se convierte en T3, que se une a receptores nucleares y regula la transcripción',r:'Si hay exceso: taquicardia, fibrilación auricular y pérdida de masa ósea',u:'Hipotiroidismo',k:'Vida media de unos 7 días: una dosis diaria en ayunas; TSH de control a las 6–8 semanas',t:['hueso']},
+{n:'Metimazol',s:'E',g:'Antitiroideo (tionamida)',m:'Inhibe la peroxidasa tiroidea: bloquea la organificación del yodo y la síntesis de T3 y T4',r:'Agranulocitosis, rash y hepatotoxicidad',u:'Hipertiroidismo (enfermedad de Graves)',k:'En el primer trimestre del embarazo se prefiere el propiltiouracilo'},
+{n:'Insulina humana rápida (regular)',c:'Insulina regular',s:'E',g:'Insulina humana de acción corta',m:MEC_INS,r:RAM_INS,u:'Cetoacidosis y estado hiperosmolar (IV); también hiperpotasemia',k:'Es la que se usa por vía IV; por vía SC se aplica 30 min antes de comer',t:['dm']},
+{n:'Insulina lispro',c:'Insulina lispro',s:'E',g:'Análogo de insulina de acción ultrarrápida',m:MEC_INS,r:RAM_INS,u:'Bolo prandial en el esquema basal-bolo',k:'Lleva invertidas la prolina y la lisina de B28–B29, por eso no forma hexámeros',t:['dm']},
+{n:'Insulina asparta',c:'Insulina asparta',s:'E',g:'Análogo de insulina de acción ultrarrápida',m:MEC_INS,r:RAM_INS,u:'Bolo prandial en el esquema basal-bolo',k:'Lleva ácido aspártico en lugar de prolina en B28, por eso no forma hexámeros',t:['dm']},
+{n:'Insulina NPH',c:'Insulina NPH',s:'E',g:'Insulina humana de acción intermedia',m:MEC_INS,r:RAM_INS,u:'Insulina basal, en una o dos dosis al día',k:'Suspensión turbia con protamina; pico a las 4–10 h: riesgo de hipoglucemia nocturna',t:['dm']},
+{n:'Insulina glargina',c:'Insulina glargina',s:'E',g:'Análogo de insulina de acción prolongada (basal)',m:MEC_INS,r:RAM_INS,u:'Insulina basal, una dosis al día',k:'Precipita en el tejido subcutáneo: dura unas 24 h casi sin pico y no se mezcla',t:['dm']},
+{n:'Metformina',c:'Metfor­mina',s:'E',g:'Biguanida',m:'Activa la AMPK y reduce la producción hepática de glucosa (gluconeogénesis)',r:'Diarrea y molestias digestivas; rara vez acidosis láctica',u:'Primera línea en la diabetes tipo 2',k:'Se suspende si la TFG baja de 30 mL/min',t:['dm','b12','gi']},
+{n:'Gliclazida',c:'Gliclazida',s:'E',g:'Sulfonilurea de segunda generación',m:MEC_SU,r:'Hipoglucemia y aumento de peso',u:'Diabetes tipo 2, asociada a metformina',k:'Menos hipoglucemia que otras sulfonilureas: la preferida en el adulto mayor',t:['dm']},
+{n:'Glibenclamida',c:'Gliben­clamida',s:'E',g:'Sulfonilurea de segunda generación',m:MEC_SU,r:'Hipoglucemia grave y prolongada',u:'Diabetes tipo 2, asociada a metformina',k:'Tiene metabolitos activos de eliminación renal: evitarla en ancianos y en ERC',t:['dm']},
+{n:'Pioglitazona',c:'Piogli­tazona',s:'E',g:'Tiazolidinediona (glitazona)',m:'Activa PPAR-γ y aumenta la sensibilidad a la insulina en músculo y tejido adiposo',r:'Retención de líquidos, insuficiencia cardiaca y fracturas',u:'Diabetes tipo 2 con resistencia a la insulina',k:'Contraindicada en la insuficiencia cardiaca clase III–IV; su efecto completo tarda semanas',t:['dm','retencion','hueso']},
+{n:'Semaglutida',c:'Sema­glutida',s:'E',g:'Agonista del receptor de GLP-1',m:'Activa el receptor de GLP-1: más insulina si la glucosa está alta, menos glucagón y vaciamiento gástrico lento',r:'Náusea, vómito, diarrea y riesgo de pancreatitis',u:'Diabetes tipo 2 con enfermedad cardiovascular u obesidad',k:'Inyección SC semanal; contraindicada si hay antecedente de carcinoma medular de tiroides',t:['dm','gi']},
+{n:'Simvastatina',c:'Simva­statina',s:'E',g:'Estatina',m:MEC_EST,r:'Miopatía (hasta rabdomiólisis) y elevación de transaminasas',u:'Hipercolesterolemia y prevención cardiovascular',k:'Vida media corta: se toma en la noche; muchas interacciones por CYP3A4',t:['lipido']},
+{n:'Atorvastatina',c:'Atorva­statina',s:'E',g:'Estatina',m:MEC_EST,r:'Miopatía (hasta rabdomiólisis) y elevación de transaminasas',u:'Hipercolesterolemia y prevención cardiovascular',k:'Vida media larga: se toma a cualquier hora; con 40–80 mg es de alta intensidad',t:['lipido']},
+{n:'Gemfibrozilo',c:'Gemfi­brozilo',s:'E',g:'Fibrato',m:'Activa PPAR-α: aumenta la lipoproteína lipasa y baja los triglicéridos',r:'Litiasis biliar y miopatía',u:'Hipertrigliceridemia grave',k:'Se toma 30 min antes del desayuno y de la cena',t:['lipido']},
+{n:'Sulfato ferroso',c:'Sulfato ferroso',s:'H',g:'Hierro oral (sal ferrosa)',m:'Aporta Fe²⁺, que se absorbe en el duodeno y repone los depósitos para la hemoglobina',r:'Estreñimiento, náusea, epigastralgia y heces negras',u:'Anemia ferropénica',k:'Se absorbe mejor en ayunas y con vitamina C; el té y los antiácidos la reducen',t:['anemia','gi'],tm:['hierrooral'],tc:['hierrooral']},
+{n:'Hierro sacarato',c:'Hierro sacarato',s:'H',g:'Hierro parenteral (IV)',m:'Complejo de hierro que captan los macrófagos y que pasa luego a la transferrina',r:'Hipotensión y reacciones de hipersensibilidad durante la infusión',u:'Anemia ferropénica que no responde o no tolera el hierro oral',k:'Solo por vía IV, diluido y en goteo lento, vigilando al paciente',t:['anemia','infusion']},
+{n:'Sales de hierro + ácido fólico',c:'Hierro + ácido fólico',s:'H',g:'Hierro oral combinado con ácido fólico',m:'Aporta hierro para la hemoglobina y folato para la síntesis de ADN',r:'Estreñimiento, náusea y heces negras',u:'Suplementación en el embarazo',k:'La OMS la recomienda a diario durante todo el embarazo',t:['anemia','gi'],tm:['hierrooral','folato'],tc:['hierrooral','folato']},
+{n:'Ácido fólico',c:'Ácido fólico',s:'H',g:'Vitamina del complejo B (folato)',m:'Se reduce a tetrahidrofolato, cofactor para sintetizar purinas y timidilato (ADN)',r:'Puede enmascarar un déficit de B12 y dejar avanzar el daño neurológico',u:'Prevención de defectos del tubo neural y anemia megaloblástica por falta de folato',k:'Empezar antes de la concepción: 0,4 mg/día, o 4–5 mg/día si hubo un hijo con defecto del tubo neural',t:['anemia'],tm:['folato'],tc:['folato']},
+{n:'Eritropoyetina',c:'Eritro­poyetina',s:'H',g:'Estimulante de la eritropoyesis (recombinante)',m:'Activa el receptor de EPO (vía JAK2/STAT5) y estimula a los progenitores eritroides',r:'Hipertensión arterial, trombosis y convulsiones',u:'Anemia de la enfermedad renal crónica',k:'Antes de iniciarla hay que corregir el déficit de hierro; no subir la Hb por encima de 11,5 g/dL',t:['anemia','trombosis']},
+{n:'Hidroxocobalamina (vitamina B12)',c:'Vitamina B12',s:'H',g:'Vitamina B12 (cobalamina)',m:'Cofactor de la metionina sintasa y de la metilmalonil-CoA mutasa: necesaria para el ADN y la mielina',r:'Hipopotasemia al tratar una anemia megaloblástica grave',u:'Anemia perniciosa y otros déficits de B12',k:'En la anemia perniciosa se da IM de por vida porque falta el factor intrínseco',t:['anemia']},
+{n:'Ácido acetilsalicílico',c:'AAS',s:'H',g:'Antiagregante: inhibidor irreversible de la COX',m:'Acetila de forma irreversible la COX-1 de la plaqueta y bloquea el tromboxano A₂',r:'Sangrado digestivo, úlcera péptica y síndrome de Reye en niños',u:'Síndrome coronario agudo y prevención secundaria cardiovascular',k:'A dosis bajas (75–100 mg) antiagrega; a dosis altas es analgésico y antiinflamatorio',t:['trombo','gi']},
+{n:'Clopidogrel',c:'Clopi­dogrel',s:'H',g:'Antiagregante: inhibidor irreversible de P2Y12 (tienopiridina)',m:'Profármaco que, activado por CYP2C19, bloquea de forma irreversible el receptor P2Y12 del ADP',r:'Sangrado; rara vez púrpura trombocitopénica trombótica',u:'Doble antiagregación tras un síndrome coronario agudo o un stent',k:'Los metabolizadores lentos de CYP2C19 lo activan menos y responden peor',t:['trombo']},
+{n:'Ticagrelor',c:'Ticagrelor',s:'H',g:'Antiagregante: inhibidor reversible de P2Y12',m:'Bloquea de forma reversible el receptor P2Y12 y no necesita activarse',r:'Sangrado, disnea y bradiarritmias',u:'Doble antiagregación en el síndrome coronario agudo',k:'La disnea que produce se debe a que aumenta la adenosina',t:['trombo']},
+{n:'Heparina no fraccionada',c:'Heparina (HNF)',s:'H',g:'Heparina no fraccionada',m:'Activa la antitrombina e inactiva por igual la trombina (IIa) y el factor Xa',r:'Sangrado y trombocitopenia inducida por heparina',u:'Anticoagulación inmediata en TEP y síndrome coronario agudo, incluso con ERC grave',k:'Se controla con el TTPa y se revierte por completo con protamina',t:['trombo']},
+{n:'Enoxaparina',c:'Enoxa­parina',s:'H',g:'Heparina de bajo peso molecular',m:'Activa la antitrombina e inhibe sobre todo el factor Xa, poco la trombina',r:'Sangrado; se acumula en la insuficiencia renal',u:'Profilaxis y tratamiento de la TVP y el TEP',k:'Dosis SC por peso, sin TTPa; si hay que medirla se usa el anti-Xa',t:['trombo']},
+{n:'Warfarina',c:'Warfarina',s:'H',g:'Anticoagulante oral antagonista de la vitamina K',m:'Inhibe la VKORC1 y frena la síntesis de los factores II, VII, IX y X y de las proteínas C y S',r:'Sangrado, necrosis cutánea y malformaciones fetales',u:'Válvula cardiaca mecánica y FA con estenosis mitral',k:'Se controla con el INR (meta 2–3) y tiene muchas interacciones por CYP2C9',t:['trombo']},
+{n:'Rivaroxabán',c:'Rivaroxabán',s:'H',g:'Anticoagulante oral directo: inhibidor del factor Xa',m:MEC_XA,r:'Sangrado, sobre todo digestivo',u:'FA no valvular y TVP/TEP',k:'Las dosis de 15 y 20 mg se toman con comida, una vez al día',t:['trombo']},
+{n:'Apixabán',c:'Apixabán',s:'H',g:'Anticoagulante oral directo: inhibidor del factor Xa',m:MEC_XA,r:'Sangrado, sobre todo digestivo',u:'FA no valvular y TVP/TEP',k:'Se toma dos veces al día y es el anti-Xa que menos depende del riñón',t:['trombo']},
+{n:'Alteplasa',c:'Alteplasa',s:'H',g:'Fibrinolítico (activador tisular del plasminógeno)',m:'Convierte en plasmina el plasminógeno unido a la fibrina y disuelve el trombo',r:'Hemorragia intracraneal',u:'ACV isquémico de menos de 4,5 h, TEP masivo e IAM con ST sin acceso a angioplastia',k:'En el ACV: 0,9 mg/kg (máx. 90 mg), 10 % en bolo y el resto en 60 min',t:['trombo']},
+{n:'Fitomenadiona (vitamina K)',c:'Vitamina K',s:'H',g:'Vitamina K₁',m:'Cofactor de la γ-carboxilación hepática de los factores II, VII, IX y X',r:'Reacciones anafilactoides si se pasa IV rápido',u:'Revertir la warfarina y prevenir la enfermedad hemorrágica del recién nacido',k:'Al recién nacido: 1 mg IM al nacer; corrige el INR en horas, no al instante',t:['infusion']},
+{n:'Protamina',c:'Protamina',s:'H',g:'Antídoto de la heparina',m:'Proteína catiónica que se une a la heparina (aniónica) y la neutraliza',r:'Hipotensión, bradicardia y anafilaxia si se pasa rápido',u:'Revertir la heparina no fraccionada (parcialmente la HBPM)',k:'1 mg neutraliza unas 100 UI de heparina; en exceso también anticoagula',t:['infusion']},
+{n:'Ácido tranexámico',c:'Ácido tranexámico',s:'H',g:'Antifibrinolítico',m:'Bloquea los sitios de unión a lisina del plasminógeno e impide que degrade la fibrina',r:'Trombosis y convulsiones con dosis altas',u:'Hemorragia posparto, trauma y sangrado menstrual abundante',k:'En hemorragia posparto o trauma: 1 g IV dentro de las primeras 3 h',t:['trombosis']}
+];
+DR.forEach((d,i)=>{d.id=i;d.c=d.c||d.n;d.t=d.t||[];d.tm=d.tm||[];d.tc=d.tc||[]});
+
+/* ---------- utilidades */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const RK=['A','2','3','4','5','6','7','J','Q','K'],SU=['♥','♠','♦','♣'];
+const rk=c=>c%10,su=c=>Math.floor(c/10),val=c=>rk(c)<7?rk(c)+1:0,lbl=c=>RK[rk(c)]+SU[su(c)];
+const KEY='cuarenta-farma-v1';
+let S=null,sel=-1,tmr=null,mOpen=false,endArm=false,fresh=null;
+
+/* ---------- reglas del 40 */
+function best(c,table,last){
+ const opts=[],r=rk(c),v=val(c);
+ table.forEach(t=>{if(rk(t)===r)opts.push({take:[t],caida:!!(last&&last.card===t)})});
+ if(v){const nums=table.filter(t=>val(t)),n=nums.length;
+  for(let m=1;m<(1<<n);m++){let s=0;const set=[];for(let i=0;i<n;i++)if(m>>i&1){s+=val(nums[i]);set.push(nums[i])}
+   if(s===v&&set.length>1)opts.push({take:set,caida:false})}}
+ if(!opts.length)return null;
+ opts.forEach(o=>{let rest=table.filter(t=>!o.take.includes(t)),k=r+1;
+  while(k<10){const f=rest.find(t=>rk(t)===k);if(f===undefined)break;o.take.push(f);rest=rest.filter(t=>t!==f);k++}
+  o.limpia=o.take.length===table.length});
+ opts.sort((a,b)=>(b.caida-a.caida)||(b.take.length-a.take.length));
+ return opts[0];
+}
+const nm=p=>S.cfg.names[p];
+function add(p,n,why){S.score[p]+=n;S.ev=`${nm(p)}: ${why} +${n}`;toast(`${why} +${n}`);if(S.score[p]>=S.cfg.target&&S.winner==null)S.winner=p}
+function startHand(){
+ S.handNo++;S.deck=shuf([...Array(40).keys()]);
+ const pool=shuf(DR.filter(d=>S.cfg.sys.includes(d.s)).map(d=>d.id));
+ S.map=S.deck.map((_,i)=>pool[i%pool.length]);
+ S.table=[];S.piles=[0,0];S.rev={};S.last=null;S.dealN=0;S.hands=[[],[]];deal();
+}
+function deal(){
+ S.dealN++;const nd=1-S.dealer;
+ S.hands[nd]=S.deck.splice(0,5);S.hands[S.dealer]=S.deck.splice(0,5);S.last=null;S.turn=nd;
+ [nd,S.dealer].forEach(p=>{const cnt={};S.hands[p].forEach(c=>cnt[rk(c)]=(cnt[rk(c)]||0)+1);const mx=Math.max(...Object.values(cnt));
+  if(mx>=4&&S.winner==null){S.score[p]=Math.max(S.score[p],S.cfg.target);S.winner=p;S.ev=`${nm(p)}: ronda doble, gana la partida`}
+  else if(mx===3&&S.score[p]<S.cfg.target-10)add(p,4,'Ronda')});
+ S.phase=S.winner!=null?'end':(S.cfg.hide?'pass':'play');
+}
+function endTurn(){
+ if(S.winner!=null){S.phase='end';return}
+ if(!S.hands[0].length&&!S.hands[1].length){if(S.deck.length){deal();return}endHand();return}
+ S.turn=1-S.turn;S.phase=S.cfg.hide?'pass':'play';
+}
+const cpts=v=>{if(v<20)return 0;const x=6+(v-20);return x%2?x+1:x};
+function endHand(){
+ const [a,b]=S.piles,nd=1-S.dealer,pts=[0,0];
+ if(a>=20||b>=20){if(a>=20&&b>=20)pts[nd]=6;else if(a>=20)pts[0]=cpts(a);else pts[1]=cpts(b)}
+ else if(a!==b)pts[a>b?0:1]=2;else pts[nd]=2;
+ S.handRes={piles:[a,b],pts,left:S.table.length};
+ [0,1].forEach(p=>{if(pts[p]&&S.winner==null)add(p,pts[p],'Cartón')});
+ S.phase=S.winner!=null?'end':'hand';
+}
+function play(i){
+ const p=S.turn,c=S.hands[p][i],o=best(c,S.table,S.last);
+ sel=-1;
+ if(!o){S.hands[p].splice(i,1);S.table.push(c);fresh=c;S.last={card:c,p};S.ev=`${nm(p)} lanzó ${lbl(c)} y no levantó`;endTurn();save();render();return}
+ S.quiz=riddle(c);S.phase='quiz';save();render();
+}
+function fails(x,d,f){if(x[f]===d[f])return false;const tg=f==='m'?'tm':f==='k'?'tc':'t';return !x[tg].some(z=>d[tg].includes(z))}
+function riddle(c){
+ const d=DR[S.map[c]],f2=Math.random()<.5?'r':'u';
+ const fs=['m',f2,'k'];
+ const cand=DR.filter(x=>x.id!==d.id&&fs.some(f=>fails(x,d,f)));
+ const sim=x=>(x.t.some(z=>d.t.includes(z))?3:0)+(x.s===d.s?2:0)+Math.random()*2.5;
+ const top=cand.map(x=>[sim(x),x.id]).sort((a,b)=>b[0]-a[0]).slice(0,6).map(z=>z[1]);
+ const opts=shuf([d.id,...shuf(top).slice(0,3)]);
+ return {card:c,drug:d.id,f2,opts,ans:opts.indexOf(d.id),t0:Date.now()};
+}
+function answer(k){
+ clearInterval(tmr);tmr=null;
+ const q=S.quiz;if(!q)return;
+ const p=S.turn,c=q.card,ok=k===q.ans,before=S.score[p],res=[];
+ S.stats[p].q++;if(ok)S.stats[p].ok++;
+ S.rev[c]=1;S.hands[p].splice(S.hands[p].indexOf(c),1);
+ const o=best(c,S.table,S.last);
+ if(ok&&o){
+  S.table=S.table.filter(t=>!o.take.includes(t));S.piles[p]+=1+o.take.length;
+  res.push(`Levantas ${o.take.length+1} cartas`);S.ev=`${nm(p)} levantó ${o.take.length+1} cartas con ${lbl(c)}`;
+  if(o.caida){add(p,2,'Caída');res.push('Caída +2')}
+  if(o.limpia){if(before<S.cfg.target-2){add(p,2,'Limpia');res.push('Limpia +2')}else res.push(`La limpia no cuenta en ${S.cfg.target-2}`)}
+  S.last=null;
+ }else{S.table.push(c);fresh=c;S.last={card:c,p};res.push('No levantas: tu carta queda en la mesa');S.ev=`${nm(p)} falló la adivinanza; ${lbl(c)} queda en la mesa`}
+ S.fb={ok,drug:q.drug,pick:k,opts:q.opts,ans:q.ans,res,card:c};S.quiz=null;S.phase='fb';save();render();
+}
+function newGame(cfg){
+ S={cfg,score:[0,0],stats:[{q:0,ok:0},{q:0,ok:0}],dealer:1,handNo:0,winner:null,ev:'Empieza la partida',phase:'play'};
+ startHand();save();show('game');render();
+}
+
+/* ---------- pantalla */
+function cardHTML(c,opts={}){
+ const d=DR[S.map[c]],red=su(c)%2===0,rev=S.rev[c];
+ return `<div class="card${red?' r':''}${opts.cls?' '+opts.cls:''}" data-c="${c}"${opts.btn?` role="button" tabindex="0" aria-label="${lbl(c)}${rev?' '+esc(d.c):''}"`:''}><div class="rk">${RK[rk(c)]}<i>${SU[su(c)]}</i></div>${rev?`<div class="mid nm">${esc(d.c)}</div>`:`<div class="mid">${SU[su(c)]}</div>`}<div class="band ${d.s}">${SYSB[d.s]}</div>${opts.tag?`<span class="tag">${opts.tag}</span>`:''}</div>`;
+}
+function plHTML(p){
+ const cfg=S.cfg,n=S.hands[p].length;
+ return `<div class="nm">${esc(nm(p))}</div><div class="pts">${S.score[p]}<small> / ${cfg.target}</small></div><div class="sub"><span>Levantó ${S.piles[p]}</span><span>${n} en mano</span><span>Acertó ${S.stats[p].ok} de ${S.stats[p].q}</span></div>`;
+}
+function render(){
+ if(!S)return;
+ const p=S.turn;
+ $('pl0').innerHTML=plHTML(0);$('pl1').innerHTML=plHTML(1);
+ $('pl0').classList.toggle('on',p===0);$('pl1').classList.toggle('on',p===1);
+ $('info').innerHTML=`<span>Mano ${S.handNo} · reparto ${S.dealN} de 4</span><span>Mazo: ${S.deck.length}</span>`;
+ const hand=S.hands[p]||[],selC=sel>=0?hand[sel]:null,o=selC!=null?best(selC,S.table,S.last):null;
+ $('tbl').innerHTML=S.table.length?S.table.map(c=>cardHTML(c,{cls:[o&&o.take.includes(c)?'hit':'',c===fresh?'new':''].join(' ').trim(),tag:S.last&&S.last.card===c?'recién':''})).join(''):'<div class="empty">Mesa vacía</div>';
+ fresh=null;$('ev').textContent=S.ev||'';
+ const hidden=S.phase==='pass';
+ $('who').innerHTML=`<span>Juega <b>${esc(nm(p))}</b></span><span>${S.cfg.sys.length<4?'Aparatos: '+S.cfg.sys.map(s=>SYSB[s]).join(', '):''}</span>`;
+ $('hand').innerHTML=hidden?hand.map(()=>'<div class="back" style="--w:clamp(58px,17vw,96px);border-radius:9px"></div>').join(''):hand.map((c,i)=>cardHTML(c,{btn:1,cls:i===sel?'sel':''})).join('');
+ const b=$('bPlay');
+ if(selC==null){b.disabled=true;b.textContent='Elige una carta'}
+ else{b.disabled=false;b.textContent=o?`Lanzar ${lbl(selC)} · levanta ${o.take.length} con adivinanza${o.caida?' (caída)':''}`:`Lanzar ${lbl(selC)} · no levanta`}
+ overlay();
+}
+function overlay(){
+ const ov=$('ov'),sh=$('sheet');sh.className='sheet';
+ if(mOpen){ov.hidden=false;sh.innerHTML=menuHTML();return}
+ const ph=S.phase;
+ if(ph==='play'){ov.hidden=true;return}
+ ov.hidden=false;
+ if(ph==='pass'){sh.classList.add('pass');sh.innerHTML=`<p>Pasen el celular a</p><div class="big">${esc(nm(S.turn))}</div><p>${esc(S.ev||'')}</p><button class="btn" data-a="see">Ver mis cartas</button>`;return}
+ if(ph==='quiz'){const q=S.quiz,d=DR[q.drug];
+  sh.innerHTML=`<div class="qhead">${cardHTML(q.card)}<div><h2>¿Quién soy?</h2><p>${esc(nm(S.turn))}, adivina el fármaco de tu carta para levantar.</p></div></div>
+  <ol class="clues"><li><b>Mecanismo</b>${esc(d.m)}</li><li><b>${q.f2==='r'?'Reacción adversa':'Uso clínico'}</b>${esc(d[q.f2])}</li><li><b>Dato clave</b>${esc(d.k)}</li></ol>
+  ${S.cfg.time?'<div class="timer"><i id="tbar"></i></div>':''}
+  <div class="opts">${q.opts.map((id,i)=>`<button class="opt" data-o="${i}">${esc(DR[id].n)}</button>`).join('')}</div>`;
+  startTimer();return}
+ if(ph==='fb'){const f=S.fb,d=DR[f.drug];
+  sh.innerHTML=`<div class="verd ${f.ok?'ok':'no'}">${f.ok?'¡Correcto!':f.pick<0?'Se acabó el tiempo':'No era ese'}</div>
+  <p>${f.ok?'Es':'Era'} <b>${esc(d.n)}</b>${!f.ok&&f.pick>=0?` · elegiste ${esc(DR[f.opts[f.pick]].n)}`:''}</p>
+  <div class="res">${f.res.map(esc).join(' · ')}</div><dl class="fdl"><dt>Grupo</dt><dd>${esc(d.g)}</dd><dt>Mecanismo</dt><dd>${esc(d.m)}</dd><dt>RAM</dt><dd>${esc(d.r)}</dd><dt>Uso</dt><dd>${esc(d.u)}</dd><dt>Dato clave</dt><dd>${esc(d.k)}</dd></dl>
+  <div class="foot"><button class="btn" data-a="fbok">Continuar</button></div>`;return}
+ if(ph==='hand'){const h=S.handRes;
+  sh.innerHTML=`<h2>Fin de la mano ${S.handNo}</h2><table class="sc"><thead><tr><th>Jugador</th><th>Cartas</th><th>Cartón</th><th>Total</th></tr></thead><tbody>${[0,1].map(p=>`<tr><td>${esc(nm(p))}</td><td>${h.piles[p]}</td><td>+${h.pts[p]}</td><td>${S.score[p]}</td></tr>`).join('')}</tbody></table>
+  <p class="note">Con 20 cartas se ganan 6 puntos y cada carta extra suma 1 (se redondea a par). ${h.left?`Quedaron ${h.left} cartas en la mesa, no cuentan.`:''}</p><button class="btn" data-a="next">Repartir la mano ${S.handNo+1}</button>`;return}
+ if(ph==='end'){sh.innerHTML=endHTML();return}
+}
+function grade(p){
+ const s=S.stats[p],g=S.cfg.grade;
+ if(g==='win')return S.winner==null?'—':(S.winner===p?'1,00':'0,50');
+ return s.q?(s.ok/s.q).toFixed(2).replace('.',','):'0,00';
+}
+function endHTML(){
+ const w=S.winner,now=new Date(),fe=now.toLocaleDateString('es-EC',{day:'numeric',month:'long',year:'numeric'})+' · '+now.toLocaleTimeString('es-EC',{hour:'2-digit',minute:'2-digit'});
+ return `<h2>${w!=null?'Ganó '+esc(nm(w)):'Partida terminada'}</h2>
+ <table class="sc"><thead><tr><th>Jugador</th><th>Puntos</th><th>Adivinanzas</th><th>Nota /1</th></tr></thead><tbody>${[0,1].map(p=>`<tr><td>${esc(nm(p))}</td><td>${S.score[p]}</td><td>${S.stats[p].ok} de ${S.stats[p].q}</td><td><b>${grade(p)}</b></td></tr>`).join('')}</tbody></table>
+ <p class="note">${S.cfg.grade==='win'?'Nota: ganador 1 punto, perdedor 0,5.':'Nota: adivinanzas acertadas ÷ adivinanzas jugadas.'} Partida a ${S.cfg.target} · ${fe}</p>
+ <p><b>Tomen captura de esta pantalla y envíenla al docente.</b></p>
+ <div class="acts"><button class="btn" data-a="again">Revancha</button><button class="btn ghost" data-a="home">Inicio</button></div>`;
+}
+function menuHTML(){
+ return `<h2>Menú</h2><div class="acts" style="flex-direction:column"><button class="btn" data-a="close">Seguir jugando</button><button class="btn ghost" data-a="rules">Reglas</button><button class="btn ghost" data-a="end">${endArm?'Toca otra vez para terminar':'Terminar la partida ahora'}</button><button class="btn ghost" data-a="home">Ir al inicio (se guarda)</button></div>`;
+}
+const RULES=`<h2>Reglas</h2><ol class="rules">
+<li>Baraja de 40 naipes (A–7, J, Q, K). Cada naipe esconde un fármaco de las fichas; la banda de color dice de qué aparato es.</li>
+<li>Cada jugador recibe 5 cartas; una mano tiene 4 repartos. En su turno, lanza una carta a la mesa.</li>
+<li>Se levanta por pareja (mismo número o figura) o por suma (A–7: un 5 levanta 2 + 3). Después se sigue en escalera hacia arriba: 5, 6, 7, J, Q, K. El juego elige la jugada que más levanta.</li>
+<li><b>Para levantar hay que adivinar el fármaco de la carta lanzada</b> con tres pistas de su ficha. Si fallas o se acaba el tiempo, tu carta queda en la mesa.</li>
+<li>Caída +2: levantar por pareja la carta que el rival acaba de lanzar. Limpia +2: dejar la mesa vacía. Ronda +4: recibir tres cartas iguales (cuatro iguales gana).</li>
+<li>Cartón al final de la mano: 20 cartas dan 6 puntos y cada carta extra suma 1 (se redondea a par). Si nadie llega a 20, el que tiene más suma 2.</li>
+<li>Gana quien llega primero a la meta. En 38 (o 18 en la corta) la limpia ya no cuenta: se gana con caída o con el cartón. Desde 30 (o 10) no cuenta la ronda.</li></ol>`;
+function startTimer(){
+ clearInterval(tmr);tmr=null;if(!S.cfg.time)return;
+ const tot=S.cfg.time*1000,t0=Date.now();
+ tmr=setInterval(()=>{const left=tot-(Date.now()-t0),b=$('tbar');if(b)b.style.width=Math.max(0,left/tot*100)+'%';if(left<=0)answer(-1)},100);
+}
+let tt=null;
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),1800)}
+function show(v){['start','game','fichas'].forEach(x=>$(x).hidden=x!==v);if(v!=='game')$('ov').hidden=true}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+/* ---------- inicio y fichas */
+$('sysChips').innerHTML=Object.keys(SYS).map(s=>`<label class="chip"><input type="checkbox" value="${s}" checked><span class="dot" style="background:var(--${s})"></span>${SYS[s]} (${DR.filter(d=>d.s===s).length})</label>`).join('');
+function fichas(q=''){
+ q=q.trim().toLowerCase();
+ $('fgrid').innerHTML=Object.keys(SYS).map(s=>{const ds=DR.filter(d=>d.s===s&&(!q||[d.n,d.g,d.m,d.r,d.u,d.k].join(' ').toLowerCase().includes(q)));
+  return ds.length?`<div class="sysh"><span class="dot" style="background:var(--${s})"></span>${SYS[s]}</div>`+ds.map(d=>`<article class="fc"><div class="bar band ${s}"></div><h3>${esc(d.n)}</h3><div class="gp">${esc(d.g)}</div><dl><dt>Mecanismo</dt><dd>${esc(d.m)}</dd><dt>RAM</dt><dd>${esc(d.r)}</dd><dt>Uso</dt><dd>${esc(d.u)}</dd><dt>Dato clave</dt><dd>${esc(d.k)}</dd></dl></article>`).join(''):''}).join('')||'<p>No hay fichas con esa palabra.</p>';
+}
+function startView(){
+ show('start');let g=null;try{g=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+ const b=$('bCont');if(g&&g.phase&&g.phase!=='end'){b.hidden=false;b.textContent=`Continuar: ${g.cfg.names[0]} vs ${g.cfg.names[1]}`}else b.hidden=true;
+}
+$('setup').addEventListener('submit',e=>{e.preventDefault();
+ const sys=[...$('sysChips').querySelectorAll('input:checked')].map(i=>i.value);
+ if(!sys.length){toast('Elige al menos un aparato');return}
+ newGame({names:[$('n0').value.trim()||'Jugador 1',$('n1').value.trim()||'Jugador 2'],target:+$('tg').value,time:+$('tm').value,grade:$('gr').value,hide:$('hide').checked,sys});
+});
+$('bCont').onclick=()=>{try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(S){show('game');render()}};
+$('bFichas').onclick=()=>{fichas($('q').value);show('fichas');scrollTo(0,0)};
+$('bBack').onclick=()=>startView();
+$('q').addEventListener('input',e=>fichas(e.target.value));
+$('bRules0').onclick=()=>{$('ov').hidden=false;$('sheet').className='sheet';$('sheet').innerHTML=RULES+'<button class="btn" data-a="x0">Entendido</button>'};
+
+/* ---------- eventos del juego */
+$('hand').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c||S.phase!=='play')return;const i=S.hands[S.turn].indexOf(+c.dataset.c);sel=sel===i?-1:i;render()});
+$('hand').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('card')){e.preventDefault();e.target.click()}});
+$('bPlay').onclick=()=>{if(S.phase==='play'&&sel>=0)play(sel)};
+$('bMenu').onclick=()=>{mOpen=true;endArm=false;clearInterval(tmr);overlay()};
+$('sheet').addEventListener('click',e=>{
+ const o=e.target.closest('[data-o]');if(o&&S&&S.phase==='quiz'&&!mOpen){answer(+o.dataset.o);return}
+ const a=e.target.closest('[data-a]');if(!a)return;const act=a.dataset.a;
+ if(act==='x0'){$('ov').hidden=true;return}
+ if(act==='see'){S.phase='play';save();render();return}
+ if(act==='fbok'){S.fb=null;endTurn();save();render();return}
+ if(act==='next'){S.dealer=1-S.dealer;startHand();save();render();return}
+ if(act==='close'){mOpen=false;overlay();return}
+ if(act==='rules'){$('sheet').innerHTML=RULES+'<button class="btn" data-a="close">Volver al juego</button>';return}
+ if(act==='end'){if(!endArm){endArm=true;$('sheet').innerHTML=menuHTML();return}
+  mOpen=false;if(S.winner==null&&S.score[0]!==S.score[1])S.winner=S.score[0]>S.score[1]?0:1;S.phase='end';S.quiz=null;save();render();return}
+ if(act==='home'){mOpen=false;clearInterval(tmr);save();startView();return}
+ if(act==='again'){const c=S.cfg;newGame(c);return}
+});
+window.claude?.hot?.snapshot?.(()=>S);
+function boot(d){
+ if(d&&d.cfg&&d.phase){S=d;show('game');render()}else startView();
+}
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+window.__t={DR,best,riddle,fails,newGame,play,answer,endTurn,get S(){return S},set S(v){S=v},cpts};
+}
+</script>
+</body>
+</html>
